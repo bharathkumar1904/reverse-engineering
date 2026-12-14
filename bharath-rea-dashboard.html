@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bharath REA</title>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --bg-elev: #141824;
+    --bg-elev-2: #1b2130;
+    --border: #262f42;
+    --border-strong: #354057;
+    --text: #e8ecf4;
+    --text-dim: #9aa6bd;
+    --text-faint: #66738c;
+    --accent: #2f6bff;
+    --accent-strong: #4d84ff;
+    --accent-soft: rgba(47, 107, 255, 0.14);
+    --good: #34d399;
+    --warn: #fbbf24;
+    --bad: #f87171;
+    --mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    --sans: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    --focus: 0 0 0 3px rgba(77, 132, 255, 0.55);
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f4f6fb;
+      --bg-elev: #ffffff;
+      --bg-elev-2: #eef2f9;
+      --border: #dbe2ee;
+      --border-strong: #c3cde0;
+      --text: #131a26;
+      --text-dim: #4a5670;
+      --text-faint: #76839a;
+      --accent: #1f56e0;
+      --accent-strong: #2f6bff;
+      --accent-soft: rgba(31, 86, 224, 0.1);
+      --shadow: 0 10px 30px rgba(20, 30, 60, 0.12);
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--accent-strong); }
+
+  button, input, select { font-family: inherit; font-size: inherit; }
+
+  ::selection { background: var(--accent-soft); }
+
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+    border-radius: var(--radius-sm);
+  }
+
+  .app {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header.topbar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, var(--bg-elev), var(--bg));
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .brand .logo {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 auto;
+    border-radius: 10px;
+    background: radial-gradient(circle at 30% 25%, var(--accent-strong), #123a9e 70%);
+    box-shadow: 0 0 0 1px var(--border-strong), var(--shadow);
+    display: grid;
+    place-items: center;
+    font-family: var(--mono);
+    font-weight: 700;
+    color: #fff;
+    font-size: 15px;
+    letter-spacing: -0.5px;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+
+  .brand p {
+    margin: 1px 0 0;
+    color: var(--text-dim);
+    font-size: 12.5px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-family: var(--mono);
+    border: 1px solid var(--border-strong);
+    color: var(--text-dim);
+    background: var(--bg-elev-2);
+    white-space: nowrap;
+  }
+
+  .badge .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--good);
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.15);
+  }
+
+  .layout {
+    flex: 1;
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .panel {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  /* ---------- Sidebar history ---------- */
+  .sidebar {
+    position: sticky;
+    top: 90px;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 120px);
+  }
+
+  .sidebar .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar .panel-head h2 {
+    margin: 0;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+  }
+
+  .link-btn {
+    background: none;
+    border: none;
+    color: var(--accent-strong);
+    font-size: 12px;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 6px;
+  }
+  .link-btn:hover { background: var(--accent-soft); }
+
+  .history-list {
+    list-style: none;
+    margin: 0;
+    padding: 8px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .history-item {
+    width: 100%;
+    text-align: left;
+    background: var(--bg-elev-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    cursor: pointer;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .history-item:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .history-item .h-title {
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .history-item .h-url {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-faint);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .history-item .h-time {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--text-faint);
+  }
+
+  .history-empty {
+    padding: 24px 16px;
+    color: var(--text-faint);
+    font-size: 13px;
+    text-align: center;
+    line-height: 1.6;
+  }
+
+  /* ---------- Main column ---------- */
+  .main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+  .analyze-panel { padding: 20px; }
+
+  .field { display: flex; flex-direction: column; gap: 7px; }
+
+  .field label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-dim);
+    letter-spacing: 0.02em;
+  }
+
+  .url-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+
+  .input-wrap { position: relative; display: flex; align-items: center; }
+
+  input[type="url"], select {
+    width: 100%;
+    background: var(--bg-elev-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    font-family: var(--mono);
+    font-size: 13.5px;
+    transition: border-color 0.15s ease;
+  }
+  input[type="url"]:hover, select:hover { border-color: var(--accent); }
+  input[type="url"]:focus { border-color: var(--accent); }
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .observe-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .observe-field label {
+    font-size: 12.5px;
+    color: var(--text-dim);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .observe-field input[type="number"] {
+    width: 110px;
+    background: var(--bg-elev-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+  .observe-field input[type="number"]:focus { border-color: var(--accent); }
+  .observe-field .hint { font-size: 11px; color: var(--text-faint); font-family: var(--mono); }
+
+  .check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-elev-2);
+    cursor: pointer;
+  }
+  .check input {
+    margin: 2px 0 0;
+    width: 17px; height: 17px;
+    accent-color: var(--accent);
+    flex: 0 0 auto;
+    cursor: pointer;
+  }
+  .check .check-text { font-size: 13px; color: var(--text-dim); line-height: 1.45; }
+  .check .check-text strong { color: var(--text); }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 18px;
+    align-items: center;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 20px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elev-2);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+  .btn:active:not(:disabled) { transform: translateY(0); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-primary {
+    background: linear-gradient(180deg, var(--accent-strong), var(--accent));
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(47, 107, 255, 0.3);
+  }
+  .btn-primary:hover:not(:disabled) { background: linear-gradient(180deg, #5c8dff, var(--accent-strong)); }
+
+  .spinner {
+    width: 15px; height: 15px;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---------- Stepper ---------- */
+  .stepper {
+    display: none;
+    gap: 8px;
+    margin-top: 20px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-elev-2);
+    flex-direction: column;
+  }
+  .stepper.active { display: flex; }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--text-faint);
+    font-family: var(--mono);
+  }
+  .step .bullet {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--border-strong);
+    display: grid;
+    place-items: center;
+    font-size: 10px;
+    flex: 0 0 auto;
+    color: var(--text-faint);
+  }
+  .step.done { color: var(--text-dim); }
+  .step.done .bullet { border-color: var(--good); color: var(--good); }
+  .step.current { color: var(--text); }
+  .step.current .bullet {
+    border-color: var(--accent);
+    color: var(--accent-strong);
+    animation: pulse 1s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 4px var(--accent-soft); } }
+
+  /* ---------- Error / empty ---------- */
+  .notice {
+    display: none;
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+    border: 1px solid;
+  }
+  .notice.show { display: block; }
+  .notice.error {
+    background: rgba(248, 113, 113, 0.1);
+    border-color: rgba(248, 113, 113, 0.4);
+    color: var(--bad);
+  }
+  .notice.info {
+    background: var(--accent-soft);
+    border-color: rgba(77, 132, 255, 0.4);
+    color: var(--accent-strong);
+  }
+
+  .empty-state {
+    padding: 56px 24px;
+    text-align: center;
+    color: var(--text-faint);
+  }
+  .empty-state .glyph {
+    font-size: 34px;
+    opacity: 0.6;
+    margin-bottom: 10px;
+  }
+  .empty-state h3 { margin: 0 0 6px; color: var(--text-dim); font-size: 15px; }
+  .empty-state p { margin: 0; font-size: 13px; }
+
+  /* ---------- Results ---------- */
+  .results { display: none; flex-direction: column; gap: 0; }
+  .results.show { display: flex; }
+
+  .result-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .result-head .r-title { min-width: 0; }
+  .result-head h2 {
+    margin: 0;
+    font-size: 16px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .result-head .r-url {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-faint);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .result-head .r-time { font-family: var(--mono); font-size: 11.5px; color: var(--text-faint); }
+
+  .tabs {
+    display: flex;
+    gap: 2px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .tab {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-dim);
+    padding: 13px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    margin-bottom: -1px;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent-strong); border-bottom-color: var(--accent); }
+
+  .tab-body { padding: 20px; }
+
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .metric {
+    background: var(--bg-elev-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+  }
+  .metric .m-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-faint);
+    margin-bottom: 4px;
+  }
+  .metric .m-value {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+    word-break: break-word;
+  }
+
+  .section-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+    margin: 22px 0 10px;
+  }
+  .section-title:first-child { margin-top: 0; }
+
+  .kv {
+    display: grid;
+    grid-template-columns: minmax(120px, 220px) minmax(0, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .kv .k, .kv .v {
+    background: var(--bg-elev-2);
+    padding: 10px 14px;
+    font-size: 13px;
+    min-width: 0;
+  }
+  .kv .k { color: var(--text-dim); font-family: var(--mono); font-size: 12px; }
+  .kv .v { font-family: var(--mono); color: var(--text); word-break: break-word; }
+
+  .code-block {
+    position: relative;
+    margin: 0;
+    background: var(--bg-elev-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .code-block pre {
+    margin: 0;
+    padding: 16px;
+    overflow: auto;
+    max-height: 520px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--text);
+    tab-size: 2;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 8px; right: 8px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: var(--mono);
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    color: var(--text-dim);
+    border-radius: 6px;
+    cursor: pointer;
+    opacity: 0.85;
+  }
+  .copy-btn:hover { border-color: var(--accent); color: var(--text); }
+  .copy-btn.copied { color: var(--good); border-color: var(--good); }
+
+  table.data {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  table.data th, table.data td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  table.data th {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-faint);
+    font-weight: 600;
+    background: var(--bg-elev-2);
+    position: sticky;
+    top: 0;
+  }
+  table.data td { font-family: var(--mono); color: var(--text-dim); word-break: break-word; }
+  table.data tr:last-child td { border-bottom: none; }
+  .table-wrap { border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: auto; max-height: 460px; }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-family: var(--mono);
+    border: 1px solid var(--border-strong);
+    color: var(--text-dim);
+    background: var(--bg-elev);
+  }
+  .pill.good { color: var(--good); border-color: rgba(52, 211, 153, 0.4); }
+  .pill.warn { color: var(--warn); border-color: rgba(251, 191, 36, 0.4); }
+  .pill.bad { color: var(--bad); border-color: rgba(248, 113, 113, 0.4); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* Skeleton */
+  .skeleton {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .skeleton.show { display: flex; }
+  .sk {
+    height: 16px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, var(--bg-elev-2) 25%, var(--border) 50%, var(--bg-elev-2) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.3s infinite;
+  }
+  @keyframes shimmer { 100% { background-position: -200% 0; } }
+
+  footer {
+    margin-top: auto;
+    padding: 18px 24px;
+    border-top: 1px solid var(--border);
+    color: var(--text-faint);
+    font-size: 12px;
+    text-align: center;
+    line-height: 1.6;
+  }
+  footer strong { color: var(--text-dim); }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
+
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .sidebar { position: static; max-height: none; order: 2; }
+    .main { order: 1; }
+  }
+
+  @media (max-width: 560px) {
+    header.topbar { padding: 14px 16px; }
+    .brand p { display: none; }
+    .layout { padding: 16px; gap: 16px; }
+    .url-row { grid-template-columns: minmax(0, 1fr); }
+    .kv { grid-template-columns: 1fr; }
+    .kv .k { border-bottom: 1px solid var(--border); }
+    .result-head { padding: 14px 16px; }
+    .tab-body { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">REA</div>
+      <div>
+        <h1>Bharath REA</h1>
+        <p>Reverse engineer websites you are authorized to analyze</p>
+      </div>
+    </div>
+    <span class="badge" style="margin-left:auto"><span class="dot"></span>REA engine</span>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar panel" aria-label="Analysis history">
+      <div class="panel-head">
+        <h2>History</h2>
+        <button class="link-btn" id="clearHistoryBtn" type="button">Clear</button>
+      </div>
+      <ul class="history-list" id="historyList"></ul>
+    </aside>
+
+    <main class="main">
+      <section class="panel analyze-panel" aria-labelledby="analyzeHeading">
+        <h2 id="analyzeHeading" class="sr-only">Analyze a website</h2>
+        <form id="analyzeForm" novalidate>
+          <div class="field">
+            <label for="urlInput">Website URL</label>
+            <div class="url-row">
+              <div class="input-wrap">
+                <input id="urlInput" type="url" name="url" placeholder="https://example.com" autocomplete="url" spellcheck="false" />
+              </div>
+              <button class="btn" type="button" id="pasteBtn">Paste</button>
+            </div>
+          </div>
+
+          <div class="meta-row">
+            <div class="observe-field">
+              <label for="observeMs">Observation time</label>
+              <input id="observeMs" type="number" name="observeMs" min="500" max="30000" step="500" value="3000" />
+              <span class="hint">ms (500–30000)</span>
+            </div>
+          </div>
+
+          <label class="check" for="authorized">
+            <input type="checkbox" id="authorized" name="authorized" />
+            <span class="check-text">
+              <strong>I own this website or have explicit permission to analyze it.</strong>
+              I understand REA will load the page and inspect its assets only within that authorization.
+            </span>
+          </label>
+
+          <div class="actions">
+            <button class="btn btn-primary" type="submit" id="analyzeBtn" disabled>
+              <span id="analyzeLabel">Analyze</span>
+            </button>
+            <button class="btn" type="button" id="downloadBtn" disabled>Download JSON</button>
+          </div>
+
+          <div class="stepper" id="stepper" aria-live="polite"></div>
+          <div class="notice" id="notice" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <section class="panel" id="resultsPanel" style="padding:0">
+        <div class="empty-state" id="emptyState">
+          <div class="glyph" aria-hidden="true">&#128270;</div>
+          <h3>No analysis yet</h3>
+          <p>Enter an authorized URL above and start an inspection.</p>
+        </div>
+
+        <div class="skeleton" id="skeleton" aria-hidden="true">
+          <div class="sk" style="width:40%"></div>
+          <div class="sk" style="width:75%"></div>
+          <div class="sk" style="width:60%"></div>
+          <div class="sk" style="width:85%;height:120px"></div>
+          <div class="sk" style="width:70%"></div>
+        </div>
+
+        <div class="results" id="results">
+          <div class="result-head">
+            <div class="r-title">
+              <h2 id="resTitle">Untitled</h2>
+              <div class="r-url" id="resUrl"></div>
+            </div>
+            <div class="r-time" id="resTime"></div>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Result views">
+            <button class="tab active" role="tab" aria-selected="true" data-tab="overview">Overview</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="page">Page</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="network">Network</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="scripts">Scripts &amp; Bundles</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="routes">Routes &amp; Endpoints</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="report">Explain</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="raw">Raw JSON</button>
+          </div>
+
+          <div class="tab-body" id="tabBody" role="tabpanel"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <strong>Authorization required.</strong> Only analyze websites you own or have explicit written permission to test.
+    This tool loads a page in a controlled browser and inspects what it exposes; it does not bypass authentication, access controls, or the law.
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STEPS = [
+    "Launching browser",
+    "Attaching",
+    "Inspecting page",
+    "Analyzing bundles",
+    "Done"
+  ];
+
+  var state = {
+    analyzing: false,
+    result: null,
+    activeTab: "overview",
+    history: [],
+    stepTimer: null,
+    stepIndex: 0
+  };
+
+  var els = {
+    form: document.getElementById("analyzeForm"),
+    url: document.getElementById("urlInput"),
+    observeMs: document.getElementById("observeMs"),
+    authorized: document.getElementById("authorized"),
+    analyzeBtn: document.getElementById("analyzeBtn"),
+    analyzeLabel: document.getElementById("analyzeLabel"),
+    downloadBtn: document.getElementById("downloadBtn"),
+    pasteBtn: document.getElementById("pasteBtn"),
+    stepper: document.getElementById("stepper"),
+    notice: document.getElementById("notice"),
+    empty: document.getElementById("emptyState"),
+    skeleton: document.getElementById("skeleton"),
+    results: document.getElementById("results"),
+    resTitle: document.getElementById("resTitle"),
+    resUrl: document.getElementById("resUrl"),
+    resTime: document.getElementById("resTime"),
+    tabBody: document.getElementById("tabBody"),
+    historyList: document.getElementById("historyList"),
+    clearHistoryBtn: document.getElementById("clearHistoryBtn")
+  };
+
+  var HISTORY_KEY = "bharath-rea-history-v1";
+
+  /* ---------- Utilities ---------- */
+  function esc(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function safeJson(value, space) {
+    try {
+      return JSON.stringify(value, null, space == null ? 2 : space);
+    } catch (err) {
+      return String(value);
+    }
+  }
+
+  function clamp(value, min, max) {
+    var n = Number(value);
+    if (!isFinite(n)) return min;
+    return Math.min(max, Math.max(min, n));
+  }
+
+  function fmtTime(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    return d.toLocaleString();
+  }
+
+  function setNotice(message, kind) {
+    if (!message) {
+      els.notice.className = "notice";
+      els.notice.textContent = "";
+      return;
+    }
+    els.notice.className = "notice show " + (kind || "info");
+    els.notice.textContent = message;
+  }
+
+  function isValidHttpUrl(value) {
+    try {
+      var u = new URL(value);
+      return u.protocol === "http:" || u.protocol === "https:";
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function syncAnalyzeState() {
+    var ok = els.authorized.checked && !state.analyzing;
+    els.analyzeBtn.disabled = !ok;
+  }
+
+  /* ---------- Stepper ---------- */
+  function renderStepper() {
+    els.stepper.classList.add("active");
+    var html = "";
+    for (var i = 0; i < STEPS.length; i++) {
+      var cls = "step";
+      if (i < state.stepIndex) cls += " done";
+      else if (i === state.stepIndex) cls += " current";
+      var bullet = i < state.stepIndex ? "\u2713" : String(i + 1);
+      html += '<div class="' + cls + '"><span class="bullet">' + bullet + "</span><span>" + esc(STEPS[i]) + "</span></div>";
+    }
+    els.stepper.innerHTML = html;
+  }
+
+  function startStepper() {
+    state.stepIndex = 0;
+    renderStepper();
+    stopStepper();
+    state.stepTimer = setInterval(function () {
+      if (state.stepIndex < STEPS.length - 2) {
+        state.stepIndex++;
+        renderStepper();
+      }
+    }, 900);
+  }
+
+  function stopStepper() {
+    if (state.stepTimer) {
+      clearInterval(state.stepTimer);
+      state.stepTimer = null;
+    }
+  }
+
+  function finishStepper() {
+    stopStepper();
+    state.stepIndex = STEPS.length - 1;
+    renderStepper();
+    setTimeout(function () {
+      els.stepper.classList.remove("active");
+    }, 700);
+  }
+
+  /* ---------- Loading / empty / results ---------- */
+  function setLoading(on) {
+    state.analyzing = on;
+    els.empty.style.display = "none";
+    els.skeleton.classList.toggle("show", on);
+    if (on) {
+      els.results.classList.remove("show");
+      els.analyzeBtn.querySelector(".spinner") || null;
+      els.analyzeLabel.textContent = "Analyzing\u2026";
+      var sp = document.createElement("span");
+      sp.className = "spinner";
+      sp.id = "analyzeSpinner";
+      els.analyzeBtn.insertBefore(sp, els.analyzeBtn.firstChild);
+    } else {
+      var old = document.getElementById("analyzeSpinner");
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      els.analyzeLabel.textContent = "Analyze";
+    }
+    syncAnalyzeState();
+  }
+
+  function showEmpty() {
+    els.empty.style.display = "block";
+    els.results.classList.remove("show");
+    els.skeleton.classList.remove("show");
+  }
+
+  /* ---------- Rendering ---------- */
+  function resultModel(result) {
+    var page = (result && result.page) || null;
+    var bundle = (result && result.bundle) || null;
+    return {
+      url: (result && result.url) || (page && page.url) || "",
+      title: (result && result.title) || (page && page.title) || "Untitled",
+      inspectedAt: (result && result.inspectedAt) || "",
+      page: page,
+      bundle: bundle,
+      session: (result && result.session) || null,
+      stats: (result && result.stats) || null,
+      recovered: (result && result.recovered) || [],
+      backend: (result && result._backend) || "http://127.0.0.1:4173"
+    };
+  }
+
+  function renderResult(result) {
+    state.result = result;
+    var m = resultModel(result);
+    els.resTitle.textContent = m.title;
+    els.resUrl.textContent = m.url;
+    els.resUrl.title = m.url;
+    els.resTime.textContent = m.inspectedAt ? fmtTime(m.inspectedAt) : "";
+
+    els.empty.style.display = "none";
+    els.skeleton.classList.remove("show");
+    els.results.classList.add("show");
+
+    renderTab(state.activeTab);
+    els.downloadBtn.disabled = false;
+  }
+
+  function setActiveTab(tab) {
+    state.activeTab = tab;
+    var tabs = document.querySelectorAll(".tab");
+    for (var i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute("data-tab") === tab;
+      tabs[i].classList.toggle("active", on);
+      tabs[i].setAttribute("aria-selected", on ? "true" : "false");
+    }
+    renderTab(tab);
+  }
+
+  function codeBlock(text, id) {
+    return (
+      '<div class="code-block"><button class="copy-btn" type="button" data-copy="' +
+      esc(id) +
+      '">Copy</button><pre id="' +
+      esc(id) +
+      '">' +
+      esc(text) +
+      "</pre></div>"
+    );
+  }
+
+  function metric(label, value) {
+    return '<div class="metric"><div class="m-label">' + esc(label) + '</div><div class="m-value">' + esc(value) + "</div></div>";
+  }
+
+  function fmtBytes(n){ n=Number(n)||0; if(n<1024) return n+' B'; if(n<1024*1024) return (n/1024).toFixed(1)+' KB'; return (n/1024/1024).toFixed(2)+' MB'; }
+  function sourceLink(model,id,label){ if(!model.session||!model.session.id||!id) return esc(label||id||'?'); var base=(model.backend||'http://127.0.0.1:4173').replace(/\/$/,''); var u=base+'/api/session/'+encodeURIComponent(model.session.id)+'/source/'+encodeURIComponent(id); return '<a href="'+esc(u)+'" target="_blank" rel="noopener" style="color:var(--accent-2)">'+esc(label||id)+'</a>'; }
+  function renderOverview(model) {
+    var page = model.page || {};
+    var bundle = model.bundle || {};
+    var stats = model.stats || {};
+    var networks = Array.isArray(page.network) ? page.network : [];
+    var scripts = Array.isArray(page.scripts) ? page.scripts : [];
+    var styles = Array.isArray(page.styles) ? page.styles : [];
+    var routes = Array.isArray(bundle.routes) ? bundle.routes : (Array.isArray(page.routes) ? page.routes : []);
+    var endpoints = Array.isArray(bundle.endpoints) ? bundle.endpoints : [];
+    var forms = Array.isArray(page.forms) ? page.forms : [];
+    var images = Array.isArray(page.images) ? page.images : [];
+    var titleShort = model.title || "Untitled";
+    var html = '';
+    html += '<div class="metric-grid">';
+    html += metric("Page title", titleShort);
+    html += metric("Rendered HTML", fmtBytes(page.htmlLength||0));
+    html += metric("Network requests", String(stats.requests!=null?stats.requests:networks.length));
+    html += metric("JS files", String(stats.scripts!=null?stats.scripts:scripts.length));
+    html += metric("CSS files", String(stats.styles!=null?stats.styles:styles.length));
+    html += metric("Forms / Images", forms.length + ' / ' + images.length);
+    html += metric("Routes", String(routes.length));
+    html += metric("Endpoints", String(endpoints.length));
+    html += metric("Captured bytes", fmtBytes(stats.totalBytes||0));
+    html += metric("Source maps recovered", String(stats.sourceMapsRecovered||0));
+    html += '</div>';
+    html += '<div class="section-title">Target</div><div class="kv">';
+    html += '<div class="k">URL</div><div class="v">' + esc(model.url || "?") + '</div>';
+    html += '<div class="k">Title</div><div class="v">' + esc(titleShort) + '</div>';
+    html += '<div class="k">Inspected</div><div class="v">' + esc(model.inspectedAt ? fmtTime(model.inspectedAt) : "?") + '</div>';
+    html += '<div class="k">Capture folder</div><div class="v">' + esc((model.session&&model.session.dir)||"?") + '</div>';
+    html += '<div class="k">Rendered HTML</div><div class="v">' + sourceLink(model,'html','View rendered page source') + '</div>';
+    html += '</div>';
+    html += '<div class="section-title">What this contains</div><div class="notice show info" style="display:block">Real browser-captured data: rendered DOM HTML, delivered JS/CSS/asset bodies, inline scripts/styles, forms, meta, links, images, and network evidence. It cannot include server-side source, databases, secrets, or endpoints the page never referenced.</div>';
+    return html;
+  }
+
+  function renderPage(model) {
+    var page = model.page || {};
+    var html = "";
+    html += '<div class="section-title">Rendered HTML</div><div class="kv"><div class="k">Source</div><div class="v">'+sourceLink(model,'html','View rendered page HTML')+' ('+fmtBytes(page.htmlLength||0)+')</div></div>';
+    function list(title, arr, cols, rowFn){ html += '<div class="section-title">'+esc(title)+' ('+arr.length+')</div>'; if(!arr.length){ html+='<p class="empty-state" style="padding:12px 0">None captured.</p>'; return; } var r='<div class="table-wrap"><table class="data"><thead><tr>'; for(var c=0;c<cols.length;c++) r+='<th>'+esc(cols[c])+'</th>'; r+='</tr></thead><tbody>'; for(var i=0;i<arr.length;i++){ r+='<tr>'+rowFn(arr[i]||{},i)+'</tr>'; } html+=r+'</tbody></table></div>'; }
+    list('Meta', Array.isArray(page.meta)?page.meta:[], ['Name/Property','Content'], function(m){ var k=m.name||m.property||m.httpEquiv||m.charset||''; return '<td>'+esc(k)+'</td><td style="word-break:break-all">'+esc(m.content||'')+'</td>'; });
+    list('Links', Array.isArray(page.links)?page.links:[], ['Rel','Href','Type'], function(l){ return '<td>'+esc(l.rel||'')+'</td><td style="word-break:break-all">'+esc(l.href||'')+'</td><td>'+esc(l.type||l.as||'')+'</td>'; });
+    list('Forms', Array.isArray(page.forms)?page.forms:[], ['Method','Action','Fields'], function(f){ var fields=(f.fields||[]).map(function(x){return (x.name||x.id||x.type||'?')+':'+(x.type||'');}).slice(0,12).join(', '); return '<td>'+esc(f.method||'GET')+'</td><td style="word-break:break-all">'+esc(f.action||'')+'</td><td style="word-break:break-all">'+esc(fields)+'</td>'; });
+    list('Images', Array.isArray(page.images)?page.images:[], ['Alt','Src','Size'], function(im){ return '<td>'+esc(im.alt||'')+'</td><td style="word-break:break-all">'+esc(im.src||'')+'</td><td>'+esc((im.width||0)+'x'+(im.height||0))+'</td>'; });
+    list('Anchors (first 200)', (Array.isArray(page.anchors)?page.anchors:[]).slice(0,200), ['Text','Href'], function(a){ return '<td>'+esc(a.text||'')+'</td><td style="word-break:break-all">'+esc(a.href||'')+'</td>'; });
+    html += '<div class="section-title">Raw page JSON</div>' + codeBlock(safeJson(page, 2), "pageJson");
+    return html;
+  }
+
+  function networkRows(networks) {
+    if (!networks.length) return '<p class="empty-state" style="padding:24px">No network records.</p>';
+    var rows = "";
+    for (var i = 0; i < networks.length; i++) {
+      var n = networks[i] || {};
+      var status = n.status != null ? n.status : (n.statusCode != null ? n.statusCode : "");
+      var statusCls = "";
+      if (String(status).charAt(0) === "2") statusCls = "good";
+      else if (String(status).charAt(0) === "4" || String(status).charAt(0) === "5") statusCls = "bad";
+      var url = n.url || n.requestUrl || "";
+      rows += "<tr>";
+      rows += "<td>" + esc(n.method || "") + "</td>";
+      rows += "<td>" + (status !== "" ? '<span class="pill ' + statusCls + '">' + esc(status) + "</span>" : "—") + "</td>";
+      rows += "<td>" + esc(n.resourceType || n.type || "") + "</td>";
+      rows += "<td>" + esc(url) + "</td>";
+      rows += "</tr>";
+    }
+    return (
+      '<div class="table-wrap"><table class="data"><thead><tr>' +
+      "<th>Method</th><th>Status</th><th>Type</th><th>URL</th>" +
+      "</tr></thead><tbody>" + rows + "</tbody></table></div>"
+    );
+  }
+
+  function renderNetwork(model) {
+    var page = model.page || {};
+    var networks = Array.isArray(page.network) ? page.network : [];
+    var origins = {};
+    for (var i = 0; i < networks.length; i++) {
+      try {
+        var u = new URL(networks[i].url || networks[i].requestUrl || "");
+        origins[u.origin] = (origins[u.origin] || 0) + 1;
+      } catch (err) { /* ignore */ }
+    }
+    var originKeys = Object.keys(origins);
+    var chips = "";
+    for (var j = 0; j < originKeys.length; j++) {
+      chips += '<span class="pill">' + esc(originKeys[j]) + " · " + origins[originKeys[j]] + "</span>";
+    }
+    var html = "";
+    html += '<div class="section-title">Requests (' + networks.length + ")</div>";
+    html += networkRows(networks);
+    if (originKeys.length) {
+      html += '<div class="section-title">Origins</div><div class="chips">' + chips + "</div>";
+    }
+    html += '<div class="section-title">Raw network evidence</div>';
+    html += codeBlock(safeJson(networks, 2), "networkJson");
+    return html;
+  }
+
+  function renderScripts(model) {
+    var page = model.page || {};
+    var bundle = model.bundle || {};
+    var scripts = Array.isArray(page.scripts) ? page.scripts : [];
+    var styles = Array.isArray(page.styles) ? page.styles : [];
+    var recovered = Array.isArray(model.recovered) ? model.recovered : [];
+    var html = "";
+    function rows(items, label){
+      if(!items.length) return '<p class="empty-state" style="padding:12px 0">No '+esc(label)+' captured.</p>';
+      var r='<div class="table-wrap"><table class="data"><thead><tr><th>Source</th><th>Bytes</th><th>View</th></tr></thead><tbody>';
+      for(var i=0;i<items.length;i++){ var it=items[i]||{}; var url=typeof it==='string'?it:(it.url||it.src||''); var id=it.id||''; var bytes=it.bytes!=null?fmtBytes(it.bytes):'?';
+        r+='<tr><td style="word-break:break-all">'+esc(url)+'</td><td>'+esc(bytes)+'</td><td>'+(id?sourceLink(model,id,'View source'):'?')+'</td></tr>'; }
+      return r+'</tbody></table></div>';
+    }
+    html += '<div class="section-title">Rendered HTML</div><div class="kv"><div class="k">Source</div><div class="v">'+sourceLink(model,'html','View rendered page HTML')+'</div></div>';
+    html += '<div class="section-title">JavaScript (' + scripts.length + ')</div>' + rows(scripts,'scripts');
+    html += '<div class="section-title">CSS (' + styles.length + ')</div>' + rows(styles,'styles');
+    html += '<div class="section-title">Recovered source maps (' + recovered.length + ')</div>';
+    if(!recovered.length){ html += '<p class="empty-state" style="padding:12px 0">No source maps recovered (site may not ship .map files).</p>'; }
+    else { html += '<div class="table-wrap"><table class="data"><thead><tr><th>Source JS</th><th>Map URL</th><th>Recovered files</th></tr></thead><tbody>';
+      for(var k=0;k<recovered.length;k++){ var rec=recovered[k]||{}; var names=(rec.recovered||[]).slice(0,8).map(function(x){return (x.file||'').replace(/^.*[\\/]/,'');}).join(', '); html += '<tr><td style="word-break:break-all">'+esc(rec.sourceUrl||'')+'</td><td style="word-break:break-all">'+esc(rec.mapUrl||'')+'</td><td>'+esc(names || String((rec.recovered||[]).length))+'</td></tr>'; }
+      html += '</tbody></table></div>'; }
+    html += '<div class="section-title">Bundle analysis</div>' + codeBlock(safeJson(bundle, 2), "bundleJson");
+    return html;
+  }
+
+  function renderRoutes(model) {
+    var page = model.page || {};
+    var bundle = model.bundle || {};
+    var routes = Array.isArray(bundle.routes) ? bundle.routes : (Array.isArray(page.routes) ? page.routes : []);
+    var endpoints = Array.isArray(bundle.endpoints) ? bundle.endpoints : [];
+    var html = "";
+
+    html += '<div class="section-title">Routes (' + routes.length + ")</div>";
+    if (!routes.length) {
+      html += '<p class="empty-state" style="padding:24px">No route patterns recovered.</p>';
+    } else {
+      var rrows = "";
+      for (var i = 0; i < routes.length; i++) {
+        var r = routes[i];
+        rrows += "<tr><td>" + esc(typeof r === "string" ? r : safeJson(r, 0)) + "</td></tr>";
+      }
+      html += '<div class="table-wrap"><table class="data"><thead><tr><th>Route</th></tr></thead><tbody>' + rrows + "</tbody></table></div>";
+    }
+
+    html += '<div class="section-title">Endpoints (' + endpoints.length + ")</div>";
+    if (!endpoints.length) {
+      html += '<p class="empty-state" style="padding:24px">No endpoint candidates recovered.</p>';
+    } else {
+      html += codeBlock(safeJson(endpoints, 2), "endpointsJson");
+    }
+    return html;
+  }
+
+  function renderReport(model){
+    var page=model.page||{}; var bundle=model.bundle||{}; var stats=model.stats||{};
+    var nets=Array.isArray(page.network)?page.network:[];
+    var scripts=Array.isArray(page.scripts)?page.scripts:[];
+    var styles=Array.isArray(page.styles)?page.styles:[];
+    var forms=Array.isArray(page.forms)?page.forms:[];
+    var routes=Array.isArray(bundle.routes)?bundle.routes:[];
+    var endpoints=Array.isArray(bundle.endpoints)?bundle.endpoints:[];
+    var origins={}; nets.forEach(function(n){ try{ origins[new URL(n.url).origin]=true; }catch(e){} });
+    var api=nets.filter(function(n){ var t=(n.resourceType||'').toLowerCase(); return t==='xhr'||t==='fetch'||/json|graphql|api/i.test(n.url||'')||/json/.test((n.mimeType||'').toLowerCase()); });
+    var failed=nets.filter(function(n){ return n.failed || (n.status>=400); });
+    var html='';
+    html+='<div class="section-title">Simple explanation (from captured evidence)</div>';
+    html+='<div class="notice show info" style="display:block;line-height:1.7">';
+    html+='<strong>What this site is:</strong> '+esc(model.title||'Untitled')+' ('+esc(model.url||'')+').<br>';
+    html+='<strong>What was captured:</strong> rendered page HTML ('+fmtBytes(page.htmlLength||0)+'), '+(stats.requests!=null?stats.requests:nets.length)+' network requests, '+(stats.scripts!=null?stats.scripts:scripts.length)+' JS files, '+(stats.styles!=null?stats.styles:styles.length)+' CSS files, '+forms.length+' forms, '+(page.images||[]).length+' images, '+Object.keys(origins).length+' origins.<br>';
+    html+='<strong>How it works (observed):</strong> The browser loaded the page and its assets. '+(api.length?('I saw '+api.length+' API/XHR/fetch-like requests (see Network/Routes).'):'No XHR/fetch API calls were observed during this capture (it may be static, or APIs load only after interactions).')+'<br>';
+    html+='<strong>Architecture clues:</strong> '+(scripts.length?('Scripts loaded from '+Object.keys(origins).slice(0,5).join(', ')+'.'):'No external scripts; logic may be inline.')+' '+(routes.length?('Routes/endpoints discovered: '+routes.length+'.'):'No app routes discovered; this looks like a simple/static page or needs deeper interaction.')+'<br>';
+    html+='<strong>What you can safely conclude:</strong> only what the browser received in this one run. <strong>Not available from URL:</strong> server-side source code, database, secrets, hidden/admin endpoints not referenced, and behavior behind login/payments unless captured.';
+    html+='</div>';
+    html+='<div class="section-title">Flow (observed)</div><div class="kv">';
+    html+='<div class="k">Entry</div><div class="v">'+esc(model.url||'?')+'</div>';
+    html+='<div class="k">Page title</div><div class="v">'+esc(model.title||'?')+'</div>';
+    html+='<div class="k">Forms</div><div class="v">'+esc(forms.length?forms.map(function(f){return (f.method||'GET')+' '+(f.action||'(same page)');}).join(' | '):'No forms captured')+'</div>';
+    html+='<div class="k">API-like requests</div><div class="v">'+esc(String(api.length))+'</div>';
+    html+='<div class="k">Failed requests</div><div class="v">'+esc(String(failed.length))+'</div>';
+    html+='</div>';
+    html+='<div class="section-title">Top evidence</div>';
+    html+=codeBlock(safeJson({url:model.url,title:model.title,stats:stats,origins:Object.keys(origins),apiRequests:api.slice(0,20).map(function(n){return {method:n.method,status:n.status,url:n.url,type:n.resourceType};}),failed:failed.slice(0,20).map(function(n){return {method:n.method,status:n.status,url:n.url,error:n.errorText};}),forms:forms,routes:routes.slice(0,30),endpoints:endpoints.slice(0,30)},2),'reportJson');
+    html+='<div class="section-title">Next step for deeper AI explanation</div><div class="notice show info" style="display:block">For deeper ?explain like I?m new? reasoning, use an AI agent with REA (OpenCode already configured on this PC). Ask it to read the capture folder: '+esc((model.session&&model.session.dir)||'D:\bharath rea\captures')+' and explain architecture/flow. No Claude subscription is required for the local capture.</div>';
+    return html;
+  }
+  function renderRaw(model) {
+    return '<div class="section-title">Full result</div>' + codeBlock(safeJson(state.result, 2), "rawJson");
+  }
+
+  function renderTab(tab) {
+    if (!state.result) {
+      els.tabBody.innerHTML = "";
+      return;
+    }
+    var model = resultModel(state.result);
+    var html = "";
+    switch (tab) {
+      case "page": html = renderPage(model); break;
+      case "network": html = renderNetwork(model); break;
+      case "scripts": html = renderScripts(model); break;
+      case "routes": html = renderRoutes(model); break;
+      case "report": html = renderReport(model); break;
+        case "raw": html = renderRaw(model); break;
+      case "overview":
+      default: html = renderOverview(model); break;
+    }
+    els.tabBody.innerHTML = html;
+    bindCopyButtons();
+  }
+
+  /* ---------- Copy ---------- */
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        ok ? resolve() : reject(new Error("copy failed"));
+      } catch (err) { reject(err); }
+    });
+  }
+
+  function bindCopyButtons() {
+    var btns = els.tabBody.querySelectorAll(".copy-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener("click", function (ev) {
+        var btn = ev.currentTarget;
+        var id = btn.getAttribute("data-copy");
+        var pre = document.getElementById(id);
+        if (!pre) return;
+        copyText(pre.textContent).then(function () {
+          var original = "Copy";
+          btn.textContent = "Copied";
+          btn.classList.add("copied");
+          setTimeout(function () {
+            btn.textContent = original;
+            btn.classList.remove("copied");
+          }, 1400);
+        }).catch(function () {
+          setNotice("Could not copy to clipboard.", "error");
+        });
+      });
+    }
+  }
+
+  /* ---------- History ---------- */
+  function loadHistory() {
+    try {
+      var raw = localStorage.getItem(HISTORY_KEY);
+      state.history = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(state.history)) state.history = [];
+    } catch (err) {
+      state.history = [];
+    }
+    renderHistory();
+  }
+
+  function saveHistory() {
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history.slice(0, 10)));
+    } catch (err) { /* ignore quota/private mode */ }
+  }
+
+  function pushHistory(result) {
+    var m = resultModel(result);
+    var entry = {
+      url: m.url,
+      title: m.title,
+      inspectedAt: m.inspectedAt,
+      savedAt: new Date().toISOString()
+    };
+    state.history = state.history.filter(function (h) { return h.url !== entry.url; });
+    state.history.unshift(entry);
+    state.history = state.history.slice(0, 10);
+    saveHistory();
+    renderHistory();
+  }
+
+  function renderHistory() {
+    if (!state.history.length) {
+      els.historyList.innerHTML = '<li class="history-empty">Analyses you run will appear here.</li>';
+      return;
+    }
+    var html = "";
+    for (var i = 0; i < state.history.length; i++) {
+      var h = state.history[i];
+      html += '<li><button class="history-item" type="button" data-url="' + esc(h.url) + '">' +
+        '<span class="h-title">' + esc(h.title || "Untitled") + "</span>" +
+        '<span class="h-url">' + esc(h.url || "") + "</span>" +
+        '<span class="h-time">' + esc(fmtTime(h.inspectedAt || h.savedAt)) + "</span>" +
+        "</button></li>";
+    }
+    els.historyList.innerHTML = html;
+
+    var items = els.historyList.querySelectorAll(".history-item");
+    for (var j = 0; j < items.length; j++) {
+      items[j].addEventListener("click", function (ev) {
+        var url = ev.currentTarget.getAttribute("data-url");
+        if (url) els.url.focus(), els.url.select();
+        if (url) els.url.value = url;
+      });
+    }
+  }
+
+  /* ---------- Network call ---------- */
+  function localDemoFallback(payload) {
+    var now = new Date().toISOString();
+    return {
+      url: payload.url,
+      title: "Demo result (no /api/analyze backend)",
+      inspectedAt: now,
+      page: {
+        url: payload.url,
+        title: "Demo result (no /api/analyze backend)",
+        note: "The dashboard could not reach POST /api/analyze. This placeholder shows the expected response shape.",
+        network: [],
+        scripts: [],
+        routes: []
+      },
+      bundle: {
+        note: "Wire REA capture + analyze_web_bundle behind POST /api/analyze to populate this.",
+        routes: [],
+        endpoints: []
+      }
+    };
+  }
+
+  var BACKEND_CANDIDATES = (function () {
+    var list = [];
+    if (location.protocol === "http:" || location.protocol === "https:") {
+      list.push(location.origin);
+    }
+    list.push("http://127.0.0.1:4173");
+    list.push("http://127.0.0.1:4174");
+    list.push("http://127.0.0.1:4175");
+    var seen = {};
+    return list.filter(function (b) { if (seen[b]) return false; seen[b] = true; return true; });
+  })();
+
+  function tryBackend(base, payload, signal) {
+    return fetch(base + "/api/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: signal
+    }).then(function (res) {
+      if (res.status === 404 || res.status === 405) {
+        var e = new Error("NO_BACKEND");
+        e.noBackend = true;
+        throw e;
+      }
+      if (!res.ok) {
+        return res.text().then(function (text) {
+          throw new Error("Analyze failed (" + res.status + ")" + (text ? ": " + text.slice(0, 300) : ""));
+        });
+      }
+      return res.json().then(function (data) { return { base: base, data: data }; });
+    });
+  }
+
+  function analyze(payload) {
+    setNotice("");
+    setLoading(true);
+    startStepper();
+
+    var controller = new AbortController();
+    var timeout = setTimeout(function () { controller.abort(); }, 120000);
+
+    function attempt(index) {
+      if (index >= BACKEND_CANDIDATES.length) {
+        var e = new Error("NO_BACKEND");
+        e.noBackend = true;
+        throw e;
+      }
+      return tryBackend(BACKEND_CANDIDATES[index], payload, controller.signal)
+        .catch(function (err) {
+          if (err && err.noBackend) return attempt(index + 1);
+          throw err;
+        });
+    }
+
+    attempt(0)
+      .then(function (out) {
+        clearTimeout(timeout);
+        finishStepper();
+        setLoading(false);
+        if (!out.data || typeof out.data !== "object") {
+          throw new Error("Backend returned an invalid response.");
+        }
+        out.data._backend = out.base;
+        renderResult(out.data);
+        pushHistory(out.data);
+      })
+      .catch(function (err) {
+        clearTimeout(timeout);
+        stopStepper();
+        setLoading(false);
+        els.stepper.classList.remove("active");
+        var msg = err && err.name === "AbortError"
+          ? "Request timed out after 120 seconds."
+          : (err && err.message ? err.message : "Unknown error.");
+        if (err && err.noBackend) {
+          setNotice("No analysis backend reachable. Start it with: node \"D:\\bharath rea\\serve-dashboard.mjs\" then open http://127.0.0.1:4173/ (not a static Live Server on port 5500).", "error");
+          showEmpty();
+          return;
+        }
+        setNotice(msg, "error");
+        showEmpty();
+      });
+  }
+
+  /* ---------- Events ---------- */
+  els.form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if (state.analyzing) return;
+    if (!els.authorized.checked) {
+      setNotice("Confirm you are authorized to analyze this website.", "error");
+      return;
+    }
+    var url = els.url.value.trim();
+    if (!isValidHttpUrl(url)) {
+      setNotice("Enter a valid http:// or https:// URL.", "error");
+      els.url.focus();
+      return;
+    }
+    var observeMs = clamp(els.observeMs.value, 500, 30000);
+    els.observeMs.value = observeMs;
+    analyze({ url: url, authorized: true, observeMs: observeMs });
+  });
+
+  els.authorized.addEventListener("change", function () {
+    syncAnalyzeState();
+    if (els.authorized.checked) setNotice("");
+  });
+
+  els.url.addEventListener("keydown", function (ev) {
+    if (ev.key === "Enter") {
+      ev.preventDefault();
+      if (!els.analyzeBtn.disabled) els.form.requestSubmit();
+    }
+  });
+
+  els.pasteBtn.addEventListener("click", function () {
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(function (text) {
+        if (text) els.url.value = text.trim();
+        els.url.focus();
+        setNotice("");
+      }).catch(function () {
+        setNotice("Clipboard permission denied. Paste manually with Ctrl+V.", "error");
+        els.url.focus();
+      });
+    } else {
+      setNotice("Clipboard read is unavailable. Paste manually with Ctrl+V.", "info");
+      els.url.focus();
+    }
+  });
+
+  els.downloadBtn.addEventListener("click", function () {
+    if (!state.result) return;
+    var m = resultModel(state.result);
+    var name = "rea-" + (m.url || "analysis").replace(/^https?:\/\//, "").replace(/[^a-z0-9._-]+/gi, "-").replace(/-+/g, "-").slice(0, 60) + ".json";
+    var blob = new Blob([JSON.stringify(state.result, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      URL.revokeObjectURL(a.href);
+      if (a.parentNode) a.parentNode.removeChild(a);
+    }, 0);
+  });
+
+  els.clearHistoryBtn.addEventListener("click", function () {
+    state.history = [];
+    saveHistory();
+    renderHistory();
+  });
+
+  var tabButtons = document.querySelectorAll(".tab");
+  for (var t = 0; t < tabButtons.length; t++) {
+    tabButtons[t].addEventListener("click", function (ev) {
+      var tab = ev.currentTarget.getAttribute("data-tab");
+      setActiveTab(tab);
+    });
+  }
+
+  /* ---------- Init ---------- */
+  loadHistory();
+  syncAnalyzeState();
+  showEmpty();
+  if (location.port === '5500' || (location.protocol === 'file:')) {
+    setNotice('You opened this from Live Server/file (' + location.origin + location.pathname + '). Use the real backend URL: http://127.0.0.1:4173/bharath-rea-dashboard.html (backend is running now).', 'error');
+  } else {
+    fetch((location.origin || 'http://127.0.0.1:4173') + '/api/health').catch(function(){
+      setNotice('Backend not reachable. Run: node "D:\\bharath rea\\serve-dashboard.mjs" then open http://127.0.0.1:4173/', 'error');
+    });
+  }
+})();
+</script>
+</body>
+</html>
