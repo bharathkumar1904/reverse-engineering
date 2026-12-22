@@ -1377,14 +1377,15 @@
 
   var BACKEND_CANDIDATES = (function () {
     var list = [];
-    if (location.protocol === "http:" || location.protocol === "https:") {
+    if (window.__REA_BACKEND__) list.push(window.__REA_BACKEND__);
+    if ((location.protocol === "http:" || location.protocol === "https:") && location.port !== "5500") {
       list.push(location.origin);
     }
     list.push("http://127.0.0.1:4173");
     list.push("http://127.0.0.1:4174");
     list.push("http://127.0.0.1:4175");
     var seen = {};
-    return list.filter(function (b) { if (seen[b]) return false; seen[b] = true; return true; });
+    return list.filter(function (b) { if (!b || seen[b]) return false; seen[b] = true; return true; });
   })();
 
   function tryBackend(base, payload, signal) {
@@ -1405,6 +1406,15 @@
         });
       }
       return res.json().then(function (data) { return { base: base, data: data }; });
+    }).catch(function (err) {
+      if (err && err.noBackend) throw err;
+      // Connection refused / network error => try next backend candidate.
+      if (err && (err.name === "TypeError" || /Failed to fetch|NetworkError|ERR_CONNECTION_REFUSED/i.test(String(err.message || err)))) {
+        var e = new Error("NO_BACKEND");
+        e.noBackend = true;
+        throw e;
+      }
+      throw err;
     });
   }
 
@@ -1416,13 +1426,22 @@
     var controller = new AbortController();
     var timeout = setTimeout(function () { controller.abort(); }, 120000);
 
+    var candidates = (function () {
+      var list = [];
+      if (window.__REA_BACKEND__) list.push(window.__REA_BACKEND__);
+      if (location.protocol === "http:" || location.protocol === "https:") list.push(location.origin);
+      list.push("http://127.0.0.1:4173", "http://127.0.0.1:4174", "http://127.0.0.1:4175");
+      var seen = {};
+      return list.filter(function (b) { if (!b || seen[b]) return false; seen[b] = true; return true; });
+    })();
+
     function attempt(index) {
-      if (index >= BACKEND_CANDIDATES.length) {
+      if (index >= candidates.length) {
         var e = new Error("NO_BACKEND");
         e.noBackend = true;
         throw e;
       }
-      return tryBackend(BACKEND_CANDIDATES[index], payload, controller.signal)
+      return tryBackend(candidates[index], payload, controller.signal)
         .catch(function (err) {
           if (err && err.noBackend) return attempt(index + 1);
           throw err;
@@ -1540,13 +1559,42 @@
   loadHistory();
   syncAnalyzeState();
   showEmpty();
-  if (location.port === '5500' || (location.protocol === 'file:')) {
-    setNotice('You opened this from Live Server/file (' + location.origin + location.pathname + '). Use the real backend URL: http://127.0.0.1:4173/bharath-rea-dashboard.html (backend is running now).', 'error');
-  } else {
-    fetch((location.origin || 'http://127.0.0.1:4173') + '/api/health').catch(function(){
-      setNotice('Backend not reachable. Run: node "D:\\bharath rea\\serve-dashboard.mjs" then open http://127.0.0.1:4173/', 'error');
+  function pickBackend() {
+    var origin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : '';
+    var candidates = [];
+    if (origin && location.port !== '5500') candidates.push(origin);
+    candidates.push('http://127.0.0.1:4173');
+    candidates.push('http://127.0.0.1:4174');
+    candidates.push('http://127.0.0.1:4175');
+    var seen = {};
+    candidates = candidates.filter(function (b) { if (!b || seen[b]) return false; seen[b] = true; return true; });
+    return new Promise(function (resolve) {
+      var i = 0;
+      function next() {
+        if (i >= candidates.length) return resolve(null);
+        var base = candidates[i++];
+        fetch(base + '/api/health', { cache: 'no-store' }).then(function (r) {
+          if (!r.ok) return next();
+          return r.json().then(function (j) { resolve(j && j.ok ? base : null); }).catch(next);
+        }).catch(next);
+      }
+      next();
     });
   }
+
+  pickBackend().then(function (base) {
+    if (base) {
+      window.__REA_BACKEND__ = base;
+      if (location.port === '5500' || location.protocol === 'file:') {
+        setNotice('Connected to local REA backend at ' + base + '. Tip: open ' + base + '/ for best results (avoid Live Server).', 'info');
+      }
+      return;
+    }
+    var msg = (location.port === '5500' || location.protocol === 'file:')
+      ? 'Backend not running. Start it, then refresh: run start-dashboard.cmd (or: node "D:\\\\bharath rea\\\\serve-dashboard.mjs") and open http://127.0.0.1:4173/'
+      : 'Backend not reachable. Start it: node "D:\\\\bharath rea\\\\serve-dashboard.mjs" then open http://127.0.0.1:4173/';
+    setNotice(msg, 'error');
+  });
 })();
 </script>
 </body>

@@ -843,7 +843,6 @@ async function handleAnalyze(req, res) {
     });
   }
 }
-
 async function findSessionDir(sid) {
   try {
     const entries = await readdir(CAPTURES);
